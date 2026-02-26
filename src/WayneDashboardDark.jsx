@@ -10,26 +10,15 @@ import {
   ArrowUpRight, ArrowDownRight
 } from "lucide-react";
 import * as XLSX from 'xlsx';
+import { useSupabaseData } from './hooks/useSupabaseData';
+import { supabase } from './lib/supabaseClient';
 
 /* -------------------------------------------------------------------------- */
 /* CONFIGURATION                                                              */
 /* -------------------------------------------------------------------------- */
-const getEnvVar = (key) => {
-  try {
-    return import.meta.env[key] || "";
-  } catch (e) {
-    return "";
-  }
-};
 
-const URLS = {
-  KPIS_GENDER: getEnvVar("VITE_SHEET_KPIS_GENDER_CSV"),
-  PROGRAMS: getEnvVar("VITE_SHEET_PROGRAMS_CSV"),
-  AGE: getEnvVar("VITE_SHEET_AGE_CSV"),
-  TEAMS: getEnvVar("VITE_SHEET_TEAMS_CSV"),
-  TEAMS_PRIOR: getEnvVar("VITE_SHEET_TEAMS_PRIOR_CSV"),
-  PLAYERS: getEnvVar("VITE_SHEET_PLAYERS_CSV")
-};
+
+
 
 // --- GLOBAL COLORS ---
 const COLORS = {
@@ -46,39 +35,9 @@ const COLORS = {
 /* -------------------------------------------------------------------------- */
 /* HELPERS                                                                    */
 /* -------------------------------------------------------------------------- */
-function parseCSV(text) {
-  const rows = [];
-  let row = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
-    if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; continue; }
-    if (ch === '"') { inQuotes = !inQuotes; continue; }
-    if (ch === "," && !inQuotes) { row.push(cur); cur = ""; continue; }
-    if ((ch === "\n" || ch === "\r") && !inQuotes) {
-      if (ch === "\r" && next === "\n") i++;
-      row.push(cur); rows.push(row); row = []; cur = ""; continue;
-    }
-    cur += ch;
-  }
-  if (cur.length || row.length) { row.push(cur); rows.push(row); }
-  return rows.filter((r) => r.some((c) => String(c ?? "").trim() !== ""));
-}
 
-function rowsToObjects(rows) {
-  if (!rows?.length) return [];
-  const headers = rows[0].map((h) => String(h || "").trim());
-  const out = [];
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    const obj = {};
-    headers.forEach((h, idx) => { obj[h] = r[idx] ?? ""; });
-    out.push(obj);
-  }
-  return out;
-}
+
+
 
 function toNumber(x) {
   if (typeof x === "number") return x;
@@ -87,14 +46,6 @@ function toNumber(x) {
   return Number.isFinite(n) ? n : 0;
 }
 
-function pick(obj, candidates) {
-  const keys = Object.keys(obj || {});
-  for (const c of candidates) {
-    const found = keys.find((k) => k.toLowerCase().trim() === c.toLowerCase().trim());
-    if (found) return obj[found];
-  }
-  return "";
-}
 
 function getProgramGender(programName) {
   const name = (programName || "").toLowerCase();
@@ -383,7 +334,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 /* -------------------------------------------------------------------------- */
 /* MAIN COMPONENT                                                             */
 /* -------------------------------------------------------------------------- */
-export default function WayneDashboard({ onLogout }) {
+export default function WayneDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [genderFilter, setGenderFilter] = useState("club");
   const [seasonMode, setSeasonMode] = useState("season-vs-season");
@@ -393,159 +344,12 @@ export default function WayneDashboard({ onLogout }) {
   const [teamPriorModal, setTeamPriorModal] = useState({ open: false, team: null });
   const [teamsSubTab, setTeamsSubTab] = useState("current");
   const [selectedEntity, setSelectedEntity] = useState({ type: 'coach', id: '' });
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
+  const { kpisGender, programs, teams, teamsPrior, playerList, clubName, loading, err } = useSupabaseData();
 
-  const [kpisGender, setKpisGender] = useState(null);
-  const [programs, setPrograms] = useState([]);
-  const [teams, setTeams] = useState([]);
-  const [teamsPrior, setTeamsPrior] = useState([]);
-  const [playerList, setPlayerList] = useState([]);
 
   const activeColor = genderFilter === 'boys' ? COLORS.BOYS : genderFilter === 'girls' ? COLORS.GIRLS : COLORS.CLUB;
 
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      try {
-        const responses = await Promise.all([
-          fetch(URLS.KPIS_GENDER).then(res => res.text()),
-          fetch(URLS.PROGRAMS).then(res => res.text()),
-          fetch(URLS.TEAMS).then(res => res.text()),
-          fetch(URLS.TEAMS_PRIOR).then(res => res.text()).catch(() => ""),
-          fetch(URLS.PLAYERS).then(res => res.text()),
-        ]);
-
-        const [kpiText, programText, teamText, teamPriorText, playerText] = responses;
-
-        // KPIs
-        const kpiRows = rowsToObjects(parseCSV(kpiText));
-        const kpiMap = {};
-        kpiRows.forEach(r => {
-          const key = (pick(r, ["Segment", "segment"]) || "club").toLowerCase();
-          kpiMap[key] = {
-            totalLast: toNumber(pick(r, ["Total 24/25"])),
-            totalThis: toNumber(pick(r, ["Total 25/26"])),
-            net: toNumber(pick(r, ["Net Change"])),
-            retained: toNumber(pick(r, ["Retained"])),
-            lost: toNumber(pick(r, ["Lost"])),
-            new: toNumber(pick(r, ["New"])),
-            fee: toNumber(pick(r, ["Avg Fee"])) || 3000,
-            agedOut: toNumber(pick(r, ["Aged Out"])) || 0
-          };
-        });
-        setKpisGender(kpiMap);
-
-        // Programs
-        const programRows = rowsToObjects(parseCSV(programText));
-        const parsedPrograms = programRows.map(r => {
-          const name = pick(r, ["name", "Name"]) || "";
-          const retained = toNumber(pick(r, ["retained", "Retained"]));
-          const thisYear = toNumber(pick(r, ["thisYear", "ThisYear", "this_year"]));
-          return {
-            name,
-            retained,
-            lost: toNumber(pick(r, ["lost", "Lost"])),
-            lastYear: toNumber(pick(r, ["lastYear", "LastYear", "last_year"])),
-            thisYear,
-            new: Math.max(0, thisYear - retained),
-            retentionRate: toNumber(pick(r, ["retentionRate", "RetentionRate", "retention_rate"])),
-            churn: toNumber(pick(r, ["churn", "Churn"])),
-            gender: getProgramGender(name)
-          };
-        }).filter(p => p.name);
-        setPrograms(parsedPrograms);
-
-        // Teams (Current 25/26)
-        const teamRows = rowsToObjects(parseCSV(teamText));
-        setTeams(teamRows.map(r => {
-          const name = pick(r, ["name"]) || "";
-          let gender = pick(r, ["gender"]) || "";
-          if (gender.toUpperCase() === 'M') gender = 'M';
-          else if (gender.toUpperCase() === 'F') gender = 'F';
-          else gender = name.toLowerCase().includes("girl") ? 'F' : 'M';
-          
-          return {
-            name,
-            program: pick(r, ["program"]),
-            coach: pick(r, ["coach"]) || "Unassigned",
-            count: toNumber(pick(r, ["count"])),
-            retained: toNumber(pick(r, ["retained"])),
-            lost: toNumber(pick(r, ["lost"])),
-            gender,
-            fee: toNumber(pick(r, ["Fee"])) || 3000,
-            teamPriorDetail: pick(r, ["team_prior_detail"]) || "",
-            coachPrior: pick(r, ["coach_prior"]) || ""
-          };
-        }).filter(t => !t.name.toLowerCase().includes("goalkeeper")));
-
-        // Teams Prior (24/25)
-        if (teamPriorText) {
-          const teamPriorRows = rowsToObjects(parseCSV(teamPriorText));
-          setTeamsPrior(teamPriorRows.map(r => {
-            const name = pick(r, ["name"]) || "";
-            let gender = pick(r, ["gender"]) || "";
-            if (gender.toUpperCase() === 'M') gender = 'M';
-            else if (gender.toUpperCase() === 'F') gender = 'F';
-            else gender = name.toLowerCase().includes("girl") ? 'F' : 'M';
-            
-            return {
-              name,
-              program: pick(r, ["program"]),
-              coach: pick(r, ["coach"]) || "Unassigned",
-              count: toNumber(pick(r, ["count"])),
-              retained: toNumber(pick(r, ["retained"])),
-              lost: toNumber(pick(r, ["lost"])),
-              rate: toNumber(pick(r, ["rate"])),
-              gender,
-              fee: toNumber(pick(r, ["Fee"])) || 3000,
-            };
-          }).filter(t => t.name && !t.name.toLowerCase().includes("goalkeeper")));
-        }
-
-        // Players
-        const playerRows = rowsToObjects(parseCSV(playerText));
-        setPlayerList(playerRows.map(r => {
-          let status = pick(r, ["status"]) || "Unknown";
-          const agedOutVal = pick(r, ["aged_out"]);
-          const isAgedOut = agedOutVal === 'Y' || agedOutVal === 'Yes';
-          
-          let genderRaw = pick(r, ["gender"]) || "";
-          let gender = "M"; 
-          const g = genderRaw.toLowerCase().trim();
-          if (g === 'f' || g === 'female' || g === 'girl' || g === 'girls' || g === 'mujer') gender = "F";
-          else gender = "M";
-
-          const birthYear = pick(r, ["birth_year", "Age Group (Last Yr)"]) || "";
-          const program = pick(r, ["program_current", "program_this", "Program (This Yr)", "program"]) || pick(r, ["program_prior", "program_last", "Program (Last Yr)"]) || "Unknown";
-
-          const feePrior = toNumber(pick(r, ["fee_prior", "fee_last"]));
-          const feeCurrent = toNumber(pick(r, ["fee_current", "fee_this", "fee", "Fee"]));
-
-          return {
-            name: `${pick(r, ["first_name"])} ${pick(r, ["last_name"])}`.trim(),
-            status,
-            teamPrior: pick(r, ["team_prior", "Team (Last Yr)"]),
-            teamCurrent: pick(r, ["team_current", "Team (This Yr)"]),
-            gender,
-            agedOut: isAgedOut,
-            birthYear: birthYear.replace(/[^0-9]/g, ''), 
-            program,
-            feePrior,
-            feeCurrent,
-            fee: status === 'Lost' ? feePrior : feeCurrent
-          };
-        }));
-
-      } catch (e) {
-        console.error("Fetch Error:", e);
-        setErr("Failed to load data.");
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-  }, []);
+  
 
   const activeData = kpisGender?.[genderFilter] ?? {
     totalLast: 0, totalThis: 0, net: 0, retained: 0, lost: 0, new: 0, fee: 3000, agedOut: 0
@@ -892,10 +696,8 @@ export default function WayneDashboard({ onLogout }) {
     exportToExcel(data, 'Coach_Revenue', 'Coaches');
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("rp_authenticated");
-    localStorage.removeItem("rp_auth_time");
-    onLogout();
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
   };
 
   return (
@@ -917,7 +719,7 @@ export default function WayneDashboard({ onLogout }) {
                 <span className="text-[#82C3FF] font-bold uppercase tracking-widest text-xs">Retention Intelligence</span>
               </div>
             </div>
-            <p className="text-white font-bold text-lg mt-2">Bay Area Surf</p>
+            <p className="text-white font-bold text-lg mt-2">{clubName || 'My Club'}</p>
             <div className="flex items-center gap-3 mt-2">
               <div className="flex bg-[#111827] p-1 rounded-lg border border-slate-700/50">
                 <button 
