@@ -63,27 +63,27 @@ export function useSupabaseData() {
       const kpiMap = {};
       (kpisRes.data || []).forEach(r => {
         kpiMap[r.segment] = {
-          totalLast: r.total_last || 0,
-          totalThis: r.total_this || 0,
-          net: r.net_change || 0,
-          retained: r.retained || 0,
-          lost: r.lost || 0,
-          new: r.new_players || 0,
+          totalLast: Number(r.total_last) || 0,
+          totalThis: Number(r.total_this) || 0,
+          net: Number(r.net_change) || 0,
+          retained: Number(r.retained) || 0,
+          lost: Number(r.lost) || 0,
+          new: Number(r.new_players) || 0,
           fee: Number(r.avg_fee) || 3000,
-          agedOut: r.aged_out || 0
+          agedOut: Number(r.aged_out) || 0
         };
       });
       setKpisGender(kpiMap);
 
       // Programs (columnas reales: name, retained, lost, lastYear, thisYear, retentionRate, churn)
       const parsedPrograms = (programsRes.data || []).map(r => {
-        const retained = r.retained || 0;
-        const thisYear = r.thisYear || 0;
+        const retained = Number(r.retained) || 0;
+        const thisYear = Number(r.thisYear) || 0;
         return {
           name: r.name,
           retained,
-          lost: r.lost || 0,
-          lastYear: r.lastYear || 0,
+          lost: Number(r.lost) || 0,
+          lastYear: Number(r.lastYear) || 0,
           thisYear,
           new: Math.max(0, thisYear - retained),
           retentionRate: Number(r.retentionRate) || 0,
@@ -99,9 +99,9 @@ export function useSupabaseData() {
           name: r.name || '',
           program: r.program || '',
           coach: r.coach || 'Unassigned',
-          count: r.count || 0,
-          retained: r.retained || 0,
-          lost: r.lost || 0,
+          count: Number(r.count) || 0,
+          retained: Number(r.retained) || 0,
+          lost: Number(r.lost) || 0,
           gender: r.gender || 'M',
           fee: Number(r.Fee) || 3000,
           teamPriorDetail: r.team_prior_detail || '',
@@ -116,9 +116,9 @@ export function useSupabaseData() {
           name: r.name || '',
           program: r.program || '',
           coach: r.coach || 'Unassigned',
-          count: r.count || 0,
-          retained: r.retained || 0,
-          lost: r.lost || 0,
+          count: Number(r.count) || 0,
+          retained: Number(r.retained) || 0,
+          lost: Number(r.lost) || 0,
           rate: Number(r.rate) || 0,
           gender: r.gender || 'M',
           fee: Number(r.fee) || 3000,
