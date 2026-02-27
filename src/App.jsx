@@ -6,9 +6,9 @@
 
 import React, { useState, useEffect } from 'react'
 import { supabase } from './lib/supabaseClient'
-import Login from './components/Login'
+import Login from './LoginScreen'
 import ResetPassword from './ResetPassword'
-import WayneDashboard from './components/WayneDashboardDark'
+import WayneDashboard from './WayneDashboardDark'
 
 export default function App() {
   const [session, setSession] = useState(null)
