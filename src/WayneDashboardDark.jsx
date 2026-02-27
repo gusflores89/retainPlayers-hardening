@@ -391,6 +391,7 @@ export default function WayneDashboard() {
         displayRate: p.retentionRate,
         lastYear: p.lastYear,
         thisYear: p.thisYear,
+        displayLostRate: p.churn || (p.lastYear > 0 ? Math.round((p.lost / p.lastYear) * 100) : 0),
         churn: p.churn,
         gender: p.gender,
         barColor: p.gender === 'F' ? COLORS.GIRLS : COLORS.BOYS
@@ -425,6 +426,7 @@ export default function WayneDashboard() {
         lost: s.lost,
         new: s.new,
         rate: s.last > 0 ? Math.round((s.retained / s.last) * 100) : 0,
+        lostRate: s.last > 0 ? Math.round((s.lost / s.last) * 100) : 0,
         change: s.last > 0 ? Math.round(((s.this - s.last) / s.last) * 100) : 0
       };
     })
@@ -836,6 +838,7 @@ export default function WayneDashboard() {
                       <Legend wrapperStyle={{ color: '#94a3b8' }} />
                       <Bar yAxisId="left" dataKey="displayRetained" name="Retained" fill="#94a3b8" radius={[4, 4, 0, 0]} />
                       <Bar yAxisId="left" dataKey="displayLost" name="Lost" fill={COLORS.LOST} radius={[4, 4, 0, 0]} />
+                      <Line yAxisId="right" type="monotone" dataKey="displayLostRate" name="Lost %" stroke={COLORS.LOST} strokeWidth={3} dot={{ r: 5, fill: COLORS.LOST }} />
                       <Bar yAxisId="left" dataKey="displayNew" name="New" fill={COLORS.NEW} radius={[4, 4, 0, 0]} />
                       <Line yAxisId="right" type="monotone" dataKey="displayRate" name="Retention %" stroke={COLORS.GREEN_LINE} strokeWidth={3} dot={{ r: 5, fill: COLORS.GREEN_LINE }} />
                     </ComposedChart>
@@ -916,6 +919,7 @@ export default function WayneDashboard() {
                     <Bar yAxisId="left" dataKey="playersLast" name="2024-25" fill="#475569" radius={[4, 4, 0, 0]} />
                     <Bar yAxisId="left" dataKey="playersThis" name="2025-26" fill={activeColor} radius={[4, 4, 0, 0]} />
                     <Bar yAxisId="left" dataKey="lost" name="Lost" fill={COLORS.LOST} radius={[4, 4, 0, 0]} />
+                    <Line yAxisId="right" type="monotone" dataKey="lostRate" name="Lost %" stroke={COLORS.LOST} strokeWidth={2} dot={{ r: 4 }} />
                     <Bar yAxisId="left" dataKey="new" name="New" fill={COLORS.NEW} radius={[4, 4, 0, 0]} />
                     <Line yAxisId="right" type="monotone" dataKey="rate" name="Retention %" stroke={COLORS.GREEN_LINE} strokeWidth={2} dot={{ r: 4 }} />
                   </ComposedChart>
