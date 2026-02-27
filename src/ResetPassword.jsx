@@ -1,6 +1,3 @@
-// ============================================================================
-// src/components/ResetPassword.jsx
-// ============================================================================
 import React, { useState } from 'react'
 import { supabase } from './lib/supabaseClient'
 import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react'
@@ -37,7 +34,6 @@ export default function ResetPassword() {
       setError(error.message)
     } else {
       setSuccess(true)
-      // Redirect to dashboard after 2 seconds
       setTimeout(() => {
         window.location.href = '/'
       }, 2000)
@@ -46,24 +42,24 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0C1B46] flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-[#0a1628] flex items-center justify-center p-4">
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl"></div>
+      </div>
+
+      <div className="relative w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <img src="/top-left-corner.png" alt="RetainPlayers" className="w-14 h-14" />
-            <div className="text-left">
-              <h1 className="text-3xl font-black text-white tracking-tight" style={{ fontFamily: 'Oswald, sans-serif' }}>
-                RETAIN<span className="text-[#5DB3F5]">PLAYERS</span>
-              </h1>
-              <span className="text-[#82C3FF] font-bold uppercase tracking-widest text-xs">
-                Retention Intelligence
-              </span>
-            </div>
+          <div className="inline-flex items-center justify-center mb-4">
+            <img src="/front-logo.png" alt="RetainPlayers" className="h-32" />
           </div>
+          <p className="text-slate-400 mt-2 text-sm">
+            Retention Analytics for Soccer Clubs
+          </p>
         </div>
 
-        <div className="bg-[#111827] rounded-2xl border border-slate-700/50 p-8">
+        <div className="bg-[#111827] border border-slate-700/50 rounded-3xl p-8 shadow-2xl shadow-black/20">
           {success ? (
             <div className="text-center py-4">
               <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -90,7 +86,7 @@ export default function ResetPassword() {
               <form onSubmit={handleReset}>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                       New Password
                     </label>
                     <div className="relative">
@@ -100,7 +96,7 @@ export default function ResetPassword() {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         placeholder="••••••••"
-                        className="w-full px-4 py-3 bg-[#0a1628] border border-slate-600/50 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#3A7FC3]/50 focus:border-[#3A7FC3] placeholder-slate-600 transition-all pr-12"
+                        className="w-full bg-[#0a1628] border border-slate-600/50 rounded-xl py-3.5 px-4 pr-12 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
                       />
                       <button
                         type="button"
@@ -113,7 +109,7 @@ export default function ResetPassword() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                       Confirm Password
                     </label>
                     <input
@@ -122,7 +118,7 @@ export default function ResetPassword() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                       placeholder="••••••••"
-                      className="w-full px-4 py-3 bg-[#0a1628] border border-slate-600/50 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#3A7FC3]/50 focus:border-[#3A7FC3] placeholder-slate-600 transition-all"
+                      className="w-full bg-[#0a1628] border border-slate-600/50 rounded-xl py-3.5 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
                     />
                   </div>
                 </div>
@@ -130,7 +126,7 @@ export default function ResetPassword() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full mt-6 px-4 py-3.5 bg-[#3A7FC3] hover:bg-[#2F6DB3] text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full mt-6 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25"
                 >
                   {loading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -146,7 +142,7 @@ export default function ResetPassword() {
           )}
         </div>
 
-        <p className="text-center text-slate-600 text-xs mt-6">
+        <p className="text-center text-slate-500 text-xs mt-6">
           RetainPlayers • Player Retention Intelligence
         </p>
       </div>
