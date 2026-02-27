@@ -7,7 +7,7 @@
 import React, { useState, useEffect } from 'react'
 import { supabase } from './lib/supabaseClient'
 import Login from './components/Login'
-import ResetPassword from './components/ResetPassword'
+import ResetPassword from './ResetPassword'
 import WayneDashboard from './components/WayneDashboardDark'
 
 export default function App() {

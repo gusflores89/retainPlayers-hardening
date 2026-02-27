@@ -2,7 +2,7 @@
 // src/components/ResetPassword.jsx
 // ============================================================================
 import React, { useState } from 'react'
-import { supabase } from '../lib/supabaseClient'
+import { supabase } from './lib/supabaseClient'
 import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react'
 
 export default function ResetPassword() {
