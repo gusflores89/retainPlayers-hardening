@@ -46,7 +46,7 @@ export function useSupabaseData() {
         supabase.from('programs').select('*'),
         supabase.from('teams').select('*'),
         supabase.from('teams_prior').select('*'),
-        supabase.from('players').select('*'),
+        supabase.from('players').select('*').range(0, 4999),
       ]);
 
       if (kpisRes.error) throw kpisRes.error;
