@@ -1219,7 +1219,6 @@ export default function WayneDashboard() {
                           <th className="pb-3 text-center text-emerald-400">New</th>
                           <th className="pb-3 text-center">Lost</th>
                           <th className="pb-3 text-center">Rate</th>
-                          <th className="pb-3 text-right">Revenue Lost</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-700/30">
@@ -1291,7 +1290,6 @@ export default function WayneDashboard() {
                               <td className="py-4 text-center"><button onClick={() => handleOpenPlayerList({ teamPriorOnly: team.name, status: 'Retained' }, `Retained: ${team.name} (24/25)`)} className="text-emerald-400 font-bold hover:underline">{team.retained}</button></td>
                               <td className="py-4 text-center"><button onClick={() => handleOpenPlayerList({ teamPriorOnly: team.name, status: 'Lost' }, `Lost: ${team.name} (24/25)`)} className="text-rose-400 font-bold hover:underline">{team.lost}</button></td>
                               <td className="py-4 text-center"><span className={`px-2 py-1 rounded-lg text-xs font-bold ${retRate >= 70 ? 'bg-emerald-500/20 text-emerald-400' : retRate >= 50 ? 'bg-amber-500/20 text-amber-400' : 'bg-rose-500/20 text-rose-400'}`}>{retRate}%</span></td>
-                              <td className="py-4 text-right font-bold text-rose-400">-${(team.lost * team.fee).toLocaleString()}</td>
                             </tr>
                           );
                         })}
@@ -1341,7 +1339,6 @@ export default function WayneDashboard() {
                       <th className="pb-3 text-center">Retained</th>
                       <th className="pb-3 text-center">Lost</th>
                       <th className="pb-3 text-center">Churn Rate</th>
-                      <th className="pb-3 text-right">Revenue Lost</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-700/30">
