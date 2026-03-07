@@ -1270,7 +1270,6 @@ export default function WayneDashboard() {
                           <th className="pb-3 text-center text-emerald-400">Retained</th>
                           <th className="pb-3 text-center text-rose-400">Lost</th>
                           <th className="pb-3 text-center">Rate</th>
-                          <th className="pb-3 text-right">Revenue Lost</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-700/30">
