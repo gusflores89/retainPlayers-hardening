@@ -1240,7 +1240,6 @@ export default function WayneDashboard() {
                               <td className="py-4 text-center"><button onClick={() => handleOpenPlayerList({ team: team.name, status: 'New' }, `New: ${team.name}`)} className="text-emerald-400 font-bold hover:underline">{newCount}</button></td>
                               <td className="py-4 text-center"><button onClick={() => handleOpenPlayerList({ team: team.name, status: 'Lost' }, `Lost: ${team.name}`)} className="text-rose-400 font-bold hover:underline">{team.lost}</button></td>
                               <td className="py-4 text-center"><span className={`px-2 py-1 rounded-lg text-xs font-bold ${retRate >= 70 ? 'bg-emerald-500/20 text-emerald-400' : retRate >= 50 ? 'bg-amber-500/20 text-amber-400' : 'bg-rose-500/20 text-rose-400'}`}>{retRate}%</span></td>
-                              <td className="py-4 text-right font-bold text-rose-400">-${(team.lost * team.fee).toLocaleString()}</td>
                             </tr>
                           );
                         })}
